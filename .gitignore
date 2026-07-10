@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+.env
+
+# Temporary files & media exports
+temp/*
+!temp/.gitkeep
+*.mp4
+*.webm
+*.m4a
+*.mp3
+*.wav
+*.srt
+cookies.txt
+
+# Editors
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp

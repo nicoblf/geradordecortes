@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cortes.AI - Gerador Automático de Cortes Verticais</title>
+    <!-- Google Fonts: Outfit para textos gerais e JetBrains Mono para tempos -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome para ícones premium -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Stylesheet customizado -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="background-glows">
+        <div class="glow glow-1"></div>
+        <div class="glow glow-2"></div>
+    </div>
+
+    <main class="app-container">
+        <!-- Cabeçalho -->
+        <header class="app-header">
+            <div class="logo">
+                <i class="fa-solid fa-wand-magic-sparkles logo-icon"></i>
+                <span class="logo-text">Cortes<span class="gradient-text">.AI</span></span>
+            </div>
+            <p class="subtitle">Transforme vídeos longos do YouTube em Shorts/Reels verticais usando IA</p>
+        </header>
+
+        <!-- Container de Entrada -->
+        <section class="card glassmorphism" id="input-section">
+            <h2 class="card-title">Inserir Vídeo</h2>
+            <p class="card-desc">Cole o link de um vídeo do YouTube (Podcast, Gameplay, Lives) para encontrar o melhor momento.</p>
+            
+            <form id="generator-form" class="input-group">
+                <div class="input-wrapper">
+                    <i class="fa-brands fa-youtube input-icon"></i>
+                    <input 
+                        type="url" 
+                        id="youtube-url" 
+                        placeholder="https://www.youtube.com/watch?v=..." 
+                        required
+                    >
+                </div>
+                <!-- Parâmetros de customização de corte -->
+                <div class="parameters-wrapper">
+                    <div class="parameter-item">
+                        <label for="num-cuts"><i class="fa-solid fa-scissors"></i> Quantidade de Cortes</label>
+                        <select id="num-cuts">
+                            <option value="1" selected>1 corte (Mais rápido)</option>
+                            <option value="2">2 cortes</option>
+                            <option value="3">3 cortes</option>
+                            <option value="4">4 cortes</option>
+                            <option value="5">5 cortes</option>
+                        </select>
+                    </div>
+                    <div class="parameter-item">
+                        <label for="cut-duration"><i class="fa-solid fa-clock"></i> Duração Recomendada</label>
+                        <select id="cut-duration">
+                            <option value="auto" selected>Automática (30s a 60s)</option>
+                            <option value="30">~30 Segundos</option>
+                            <option value="60">~60 Segundos</option>
+                        </select>
+                    </div>
+                    <div class="parameter-item">
+                        <label for="cut-layout"><i class="fa-solid fa-crop"></i> Estilo de Layout</label>
+                        <select id="cut-layout">
+                            <option value="vertical" selected>Vertical Padrão (9:16)</option>
+                            <option value="split">Split-Screen / Gameplay (9:16)</option>
+                        </select>
+                    </div>
+                    <div class="parameter-item hidden" id="webcam-position-wrapper">
+                        <label for="webcam-position"><i class="fa-solid fa-camera"></i> Posição da Webcam</label>
+                        <select id="webcam-position">
+                            <option value="top_left" selected>Superior Esquerda (Top-Left)</option>
+                            <option value="top_right">Superior Direita (Top-Right)</option>
+                            <option value="bottom_left">Inferior Esquerda (Bottom-Left)</option>
+                            <option value="bottom_right">Inferior Direita (Bottom-Right)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" id="btn-submit">
+                    <span>Gerar Cortes</span>
+                    <i class="fa-solid fa-arrow-right btn-icon"></i>
+                </button>
+            </form>
+        </section>
+
+        <!-- Seção de Carregamento/Progresso -->
+        <section class="card glassmorphism hidden" id="progress-section">
+            <h2 class="card-title text-center">Processando seu Corte</h2>
+            <p class="card-desc text-center" id="status-message">Iniciando tarefas em segundo plano...</p>
+            
+            <!-- Barra de Progresso Circular ou Linear -->
+            <div class="progress-bar-container">
+                <div class="progress-bar">
+                    <div class="progress-bar-fill" id="progress-fill" style="width: 5%;"></div>
+                </div>
+                <div class="progress-percentage" id="progress-percentage">5%</div>
+            </div>
+
+            <!-- Lista de Passos Interativos -->
+            <div class="steps-list">
+                <div class="step-item" id="step-audio">
+                    <div class="step-status"><i class="fa-solid fa-spinner fa-spin step-spinner"></i><i class="fa-solid fa-check step-check"></i></div>
+                    <div class="step-details">
+                        <span class="step-title">Extração de Áudio</span>
+                        <span class="step-desc">Baixando apenas o áudio para otimização de banda.</span>
+                    </div>
+                </div>
+                <div class="step-item" id="step-gemini">
+                    <div class="step-status"><i class="fa-solid fa-circle-notch step-spinner"></i><i class="fa-solid fa-check step-check"></i></div>
+                    <div class="step-details">
+                        <span class="step-title">Análise de IA (Gemini)</span>
+                        <span class="step-desc">Analisando o áudio e buscando o trecho mais engajador (30-60s).</span>
+                    </div>
+                </div>
+                <div class="step-item" id="step-ffmpeg">
+                    <div class="step-status"><i class="fa-solid fa-circle-notch step-spinner"></i><i class="fa-solid fa-check step-check"></i></div>
+                    <div class="step-details">
+                        <span class="step-title">Corte e Renderização</span>
+                        <span class="step-desc">Baixando o trecho do vídeo e fazendo o crop vertical 9:16.</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção de Resultado -->
+        <section class="card glassmorphism hidden" id="result-section">
+            <!-- Abas de Navegação para múltiplos cortes -->
+            <div class="tabs-container" id="cuts-tabs">
+                <!-- Preenchido dinamicamente via JS -->
+            </div>
+            
+            <div class="result-layout">
+                <!-- Coluna Esquerda: Detalhes do Corte -->
+                <div class="result-info">
+                    <span class="badge"><i class="fa-solid fa-sparkles"></i> Inteligência Artificial</span>
+                    <h2 class="result-title" id="result-title">Título do Corte</h2>
+                    <p class="result-justification" id="result-justification">Explicação do Gemini...</p>
+                    
+                    <div class="meta-info">
+                        <div class="meta-item">
+                            <span class="meta-label">Origem</span>
+                            <span class="meta-value" id="result-url">YouTube</span>
+                        </div>
+                    </div>
+
+                    <div class="action-buttons">
+                        <a href="#" class="btn btn-primary" id="btn-download" download>
+                            <i class="fa-solid fa-cloud-arrow-down"></i>
+                            <span>Baixar Vídeo (MP4)</span>
+                        </a>
+                        <button class="btn btn-secondary" id="btn-restart">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            <span>Criar Outro</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Coluna Direita: Player do Vídeo Vertical -->
+                <div class="result-player-wrapper">
+                    <div class="video-container-9-16">
+                        <video id="video-preview" controls controlsList="nodownload">
+                            <source src="" type="video/mp4">
+                            Seu navegador não suporta tags de vídeo.
+                        </video>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Rodapé -->
+        <footer class="app-footer">
+            <p>&copy; 2026 Cortes.AI - Processamento sob demanda & custo zero de infraestrutura.</p>
+        </footer>
+    </main>
+    
+    <script src="script.js"></script>
+</body>
+</html>
