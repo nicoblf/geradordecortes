@@ -31,8 +31,17 @@ def apply_cookies_to_opts(ydl_opts: dict) -> dict:
     """
     cookies_path = get_cookies_path()
     if cookies_path:
-        logger.info(f"Usando arquivo de cookies encontrado em: {cookies_path}")
-        ydl_opts['cookiefile'] = cookies_path
+        import shutil
+        import uuid
+        temp_dir = os.path.dirname(cookies_path)
+        temp_cookies_path = os.path.join(temp_dir, f"cookies_run_{uuid.uuid4().hex[:8]}.txt")
+        try:
+            shutil.copy2(cookies_path, temp_cookies_path)
+            logger.info(f"Copiado cookies.txt para execução temporária: {temp_cookies_path}")
+            ydl_opts['cookiefile'] = temp_cookies_path
+        except Exception as e:
+            logger.error(f"Erro ao copiar cookies para execução: {e}")
+            ydl_opts['cookiefile'] = cookies_path
         return ydl_opts
 
     # Se não há cookies.txt e não estamos rodando no Docker (geralmente local),
